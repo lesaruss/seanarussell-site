@@ -33,6 +33,11 @@ export default async function handler(req, res) {
 
   const source = body.source || 'sar-contact';
 
+  // Sentinel 2026-12-26: the Showcase form asks for a name. Bots posting here directly (every box ticked, no name) are refused.
+  if (source === 'sar-showcase' && String(body.name || '').trim().length < 2) {
+    return res.status(400).json({ error: 'Please add your name.' });
+  }
+
   // Route to LESARUSS universal lead CRM
   const LEAD_URL = 'https://fwbhwfxpncrsfhttimna.supabase.co/functions/v1/inbound-lead';
   try {

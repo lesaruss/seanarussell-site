@@ -270,7 +270,9 @@ p{margin:0 0 1em}
             </div>
           </fieldset>
           <div class="reg">
+            <label>Name<input type="text" name="name" autocomplete="name" required minlength="2" maxlength="120" placeholder="Your name"></label>
             <label>Email<input type="email" name="email" autocomplete="email" required placeholder="you@company.com"></label>
+            <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
             <button class="btn btn-or" type="submit">Unlock the showcase <svg aria-hidden="true"><use href="#i-lock"/></svg></button>
           </div>
         </form>
@@ -389,11 +391,13 @@ p{margin:0 0 1em}
   var saved=load();
   if(saved)openShow(saved.picks,'<b>Welcome back.</b> Your showcase is open below.',false);
   f.addEventListener('submit',function(e){e.preventDefault();
-    var em=f.email.value.trim(), picks=[].map.call(f.querySelectorAll('input[name=i]:checked'),function(i){return i.value});
+    var em=f.email.value.trim(), nm=f.name.value.trim(), picks=[].map.call(f.querySelectorAll('input[name=i]:checked'),function(i){return i.value});
+    if(nm.length<2){th.className='thanks on';th.innerHTML='<b>Add your name.</b> We use it to say hello when new work comes out.';f.name.setAttribute('aria-invalid','true');f.name.focus();return}
+    f.name.removeAttribute('aria-invalid');
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){th.className='thanks on';th.innerHTML='<b>Check your email address.</b> We need a working email to open the showcase.';f.email.setAttribute('aria-invalid','true');f.email.focus();return}
     f.email.removeAttribute('aria-invalid');
     var btn=f.querySelector('button[type=submit]');btn.disabled=true;
-    fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,source:'sar-showcase',types:picks,message:picks.length?'Showcase interests: '+picks.join(', '):'Showcase registration'})})
+    fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nm,email:em,website:f.website.value,source:'sar-showcase',types:picks,message:picks.length?'Showcase interests: '+picks.join(', '):'Showcase registration'})})
       .then(function(r){if(!r.ok)throw 0;save(picks);openShow(picks,'<b>The showcase is open below.</b> New work will come to your inbox.',true);})
       .catch(function(){th.className='thanks on';th.innerHTML='<b>That did not go through.</b> Try again in a moment.';})
       .then(function(){btn.disabled=false;});});
