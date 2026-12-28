@@ -114,6 +114,8 @@
     <div class="panel">
       <label for="otp-email-input">Email</label>
       <input type="email" id="otp-email-input" placeholder="you@email.com" autocomplete="email">
+      <!-- Form Guard (canon-form-guard-standard): off-screen honeypot people never see; the server refuses it when filled. -->
+      <div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden"><label>Website<input type="text" id="fg-hp" name="website" tabindex="-1" autocomplete="off"></label></div>
       <button class="btn" id="send-code-btn">Send my code</button>
       <div class="msg" id="otp-email-msg"></div>
       <button class="link-btn" id="back-to-auth">Back to sign in</button>
@@ -325,7 +327,8 @@ $('switch-account-btn').addEventListener('click', () => {
 
 // ---- OTP fallback (original flow) ----
 let currentEmail = '';
-$('otp-fallback').addEventListener('click', () => show('step-otp-email'));
+let fgTs = Date.now(); // when the code form was shown; the server refuses a submit faster than a person could type
+$('otp-fallback').addEventListener('click', () => { fgTs = Date.now(); show('step-otp-email'); });
 $('back-to-auth').addEventListener('click', () => show('step-auth'));
 $('otp-back-btn').addEventListener('click', () => show('step-otp-email'));
 
@@ -338,7 +341,7 @@ $('send-code-btn').addEventListener('click', async () => {
   try {
     const res = await fetch(`${FN_BASE}/book-access-email`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, property_slug: PROPERTY_SLUG })
+      body: JSON.stringify({ email, property_slug: PROPERTY_SLUG, fg_hp: $('fg-hp').value, fg_ts: fgTs, page: location.pathname })
     });
     const data = await res.json();
     if (!res.ok || data.error) throw new Error(data.error || 'Could not send code');
