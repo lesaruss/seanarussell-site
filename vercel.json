@@ -2,6 +2,21 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/the-time-i-appeared-on-abcs-the-hustler",
+      "destination": "/press",
+      "permanent": false
+    },
+    {
+      "source": "/sean-russell-featured-on-nbc-news-in-miami",
+      "destination": "/press",
+      "permanent": false
+    },
+    {
+      "source": "/sun-sentinel-article-featuring-sean-russell-and-the-florida-department-of-juvenile-justice",
+      "destination": "/press",
+      "permanent": false
+    },
+    {
       "source": "/talents",
       "destination": "/kits",
       "permanent": true
